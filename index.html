@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechPrice HK 科格價 v2 — 豐澤 / Price / 友和 / 淘寶 跨平台格價</title>
+  <meta name="description" content="TechPrice HK 科格價：香港科技產品跨平台格價工具，一鍵比較 Fortress 豐澤、Price.com.hk、友和 YOHO 及淘寶報價，附減價日曆、走勢圖與信用卡淨價計算機。" />
+  <meta name="keywords" content="香港格價, 科技產品格價, 豐澤, Price.com.hk, 友和, 淘寶, iPhone, MacBook, Switch 2, PS5" />
+  <meta property="og:title" content="TechPrice HK 科格價 — 豐澤 / Price / 友和 / 淘寶 跨平台格價" />
+  <meta property="og:description" content="一鍵比較香港四大平台科技產品價格，睇清最佳入手時機與信用卡回贈淨價。" />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .chip-active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" id="brandHomeBtn">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="trending-down" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">TechPrice <span class="text-blue-600">HK</span> <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 align-middle">v2</span></div>
+          <div class="text-[10px] text-slate-500 hidden sm:block">豐澤 · Price.com.hk · 友和 YOHO · 淘寶 跨平台格價</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-tab="overview" class="nav-tab tab-active px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>格價總覽</span>
+        </button>
+        <button data-tab="calendar" class="nav-tab text-slate-600 hover:bg-slate-100 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>優惠日曆</span>
+        </button>
+        <button data-tab="manage" class="nav-tab text-slate-600 hover:bg-slate-100 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>新增/匯入</span>
+        </button>
+        <button data-tab="watchlist" class="nav-tab text-slate-600 hover:bg-slate-100 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span>監察清單</span>
+          <span id="watchlistBadge" class="ml-0.5 px-1.5 py-0.2 bg-blue-100 text-blue-700 rounded-full text-[11px] font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7">
+
+    <!-- Live Cross-Platform Quick Search Bar (REAL LINKS!) -->
+    <div class="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-4 sm:p-5 text-white shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="lg:max-w-md">
+          <div class="flex items-center gap-2 text-xs font-bold text-blue-300 mb-1">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            即時跨平台真格價搜尋
+          </div>
+          <h2 class="text-base sm:text-lg font-bold tracking-tight">輸入任何科技產品，即刻打開 4 大平台實際報價頁</h2>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">就算未收錄喺下方清單，都可以直接對照豐澤、Price.com.hk、友和同淘寶即時售價。</p>
+        </div>
+        <div class="flex-1 flex flex-col gap-2.5">
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="liveSearchInput" placeholder="例如：RTX 5080、iPhone 17 Pro Max、Dyson V15、Switch 2..."
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            </div>
+            <button id="liveSearchOpenAllBtn" class="px-4 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap flex items-center gap-1.5 shadow">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+              <span>一鍵搵價</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="livePlatformLinks">
+            <a data-plat="fortress" target="_blank" rel="noopener noreferrer" href="https://www.fortress.com.hk/zh-hk/" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-orange-400"></span> Fortress 豐澤
+            </a>
+            <a data-plat="price" target="_blank" rel="noopener noreferrer" href="https://www.price.com.hk/" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Price.com.hk
+            </a>
+            <a data-plat="yoho" target="_blank" rel="noopener noreferrer" href="https://www.yohohongkong.com/zh-hk/" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span> 友和 YOHO
+            </a>
+            <a data-plat="taobao" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> 淘寶 Taobao
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notice Banner -->
+    <div class="mb-6 bg-blue-50/90 border border-blue-200/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-900">
+      <div class="flex items-start sm:items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5 sm:mt-0"></i>
+        <span><strong>資料說明：</strong>現時預載 <strong>14 件</strong>熱門科技產品參考 2026 年 12 月香港報價（部分商戶標示參考區間）；<strong>走勢曲線</strong>為模擬趨勢，最新即時價格請用上方「一鍵搵價」連結核實。</span>
+      </div>
+      <span class="text-[11px] font-semibold text-blue-700 bg-white/80 border border-blue-200 px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-center">貨幣：HKD</span>
+    </div>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel animate-fade">
+      <!-- Hero KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="glass-card p-4">
+          <div class="text-xs text-slate-500 font-medium flex items-center justify-between">
+            <span>收錄追蹤產品</span>
+            <i data-lucide="smartphone" class="w-4 h-4 text-blue-600"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiTotalProducts">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">含自訂新增項目</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs text-slate-500 font-medium flex items-center justify-between">
+            <span>現時「值得入手」</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1" id="kpiBuyNowCount">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">接近低位或折讓明顯</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs text-slate-500 font-medium flex items-center justify-between">
+            <span>平均最高慳幅</span>
+            <i data-lucide="percent" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-indigo-600 mt-1" id="kpiAvgSavings">0%</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">行貨低位對比建議價</div>
+        </div>
+        <div class="glass-card p-4">
+          <div class="text-xs text-slate-500 font-medium flex items-center justify-between">
+            <span>下一個大減價檔期</span>
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 leading-tight">聖誕 / 年尾清貨</div>
+          <div class="text-[11px] text-amber-600 font-medium mt-0.5">12 月底至 1 月初 (信用卡即減)</div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass-card p-4 mb-6 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="filter" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" placeholder="篩選已收錄產品（例如：iPhone、Samsung、iPad、Switch、Sony、PS5）"
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="sortSelect" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700 font-medium">
+              <option value="savings">排序：折讓幅度最高</option>
+              <option value="priceAsc">排序：價格由低至高</option>
+              <option value="priceDesc">排序：價格由高至低</option>
+              <option value="verdict">排序：入手推薦優先</option>
+            </select>
+            <button id="openCompareBtn" class="px-3.5 py-2.5 text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+              <span>比較 (<span id="compareCount">0</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-500 font-medium mr-1">分類：</span>
+          <button data-cat="all" class="cat-chip chip-active px-3 py-1 rounded-full text-xs font-medium border border-slate-200 transition">全部產品</button>
+          <button data-cat="手機" class="cat-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">手機</button>
+          <button data-cat="平板" class="cat-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">平板</button>
+          <button data-cat="筆電" class="cat-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">筆電</button>
+          <button data-cat="耳機" class="cat-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">耳機</button>
+          <button data-cat="遊戲機" class="cat-chip px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">遊戲機</button>
+          <span class="mx-1 text-slate-300 hidden sm:inline">|</span>
+          <button id="onlyBuyNowBtn" class="px-3 py-1 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition flex items-center gap-1">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            只睇「值得入手」
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="emptyState" class="hidden glass-card p-12 text-center text-slate-500">
+        <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 text-slate-300"></i>
+        <div class="font-semibold text-slate-700">清單入面暫時搵唔到呢件產品</div>
+        <div class="text-xs mt-1 mb-4">你可以直接用上方「一鍵搵價」去四大平台搵，或者喺「新增/匯入」加入佢。</div>
+        <button id="emptyStateSearchBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">用目前關鍵字去 4 大平台搜尋</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DISCOUNT CALENDAR ==================== -->
+    <section id="tab-calendar" class="tab-panel hidden animate-fade space-y-6">
+      <div class="glass-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">香港科技產品全年減價檔期攻略</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">涵蓋 Fortress 豐澤、友和 YOHO、Price.com.hk、HKTVmall 同淘寶大促時段</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">高折扣期</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">指定品類優惠</span>
+          </div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Category Cheapest Strategy -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-5 sm:p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-blue-600"></i>
+            不同產品「最平入手時間」速查
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3 font-semibold">產品類別</th>
+                  <th class="py-2 px-3 font-semibold">歷史最抵時段</th>
+                  <th class="py-2 pl-3 font-semibold">建議渠道</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-900">iPhone / Android 旗艦</td>
+                  <td class="py-3 px-3">雙11 / 聖誕 / 新機前清貨</td>
+                  <td class="py-3 pl-3">Price、友和閃購、HKTVmall</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-900">MacBook / iPad</td>
+                  <td class="py-3 px-3">7–9 月 Back to School / 換代期</td>
+                  <td class="py-3 pl-3">Apple 教育價、豐澤信用卡回贈</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-900">耳機 / 配件 / 數碼周邊</td>
+                  <td class="py-3 px-3">618 / 雙11 / Black Friday</td>
+                  <td class="py-3 pl-3">淘寶天貓旗艦、Price、友和</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-medium text-slate-900">PS5 / Switch 2 主機</td>
+                  <td class="py-3 px-3">熱潮回落後 / 聖誕套裝優惠</td>
+                  <td class="py-3 pl-3">友和 YOHO、The Club、豐澤</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 sm:p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600"></i>
+            四平台「買得精明」注意事項
+          </h3>
+          <div class="space-y-3 text-xs sm:text-sm text-slate-600">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-slate-900 mb-1">1. 淘寶買科技產品要計埋轉運、電壓同保固</div>
+              <p>配件、充電器、鍵盤滑鼠喺淘寶 618/雙11 通常最抵，但手機/主機等貴重電子產品要計返運費、香港插頭、eSIM/頻段支援及冇本地行貨保固風險。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-slate-900 mb-1">2. 友和 YOHO 閃購 & 門市現貨查詢</div>
+              <p>友和網站會即時顯示庫存，逢星期五/大節日常有閃購減價；買 Switch 2 或家電時記得留意自取點同運費門檻。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-slate-900 mb-1">3. 豐澤 & 百老匯疊加銀行回贈</div>
+              <p>大連鎖店標價未必最低，但配合 Mastercard 即減、恒生 +FUN Dollars 或高回贈網購卡，實際淨價有時可以貼近細店。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADD / IMPORT CUSTOM PRODUCTS ==================== -->
+    <section id="tab-manage" class="tab-panel hidden animate-fade space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <!-- Add Form -->
+        <div class="lg:col-span-3 glass-card p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+            手動新增產品到格價清單
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">填寫你喺各平台搵到嘅真實報價，系統會自動計折讓、加入總覽、走勢圖同比較清單（儲存於本瀏覽器）。</p>
+
+          <form id="addProductForm" class="space-y-4 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">產品名稱 *</label>
+                <input type="text" id="newProdName" required placeholder="例如：Dyson Supersonic Nural HD16 風筒"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">品牌 *</label>
+                <input type="text" id="newProdBrand" required placeholder="例如：Dyson"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">分類</label>
+                <select id="newProdCat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="手機">手機</option>
+                  <option value="平板">平板</option>
+                  <option value="筆電">筆電</option>
+                  <option value="耳機">耳機</option>
+                  <option value="遊戲機">遊戲機</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">官方建議價 (HK$) *</label>
+                <input type="number" id="newProdRrp" required min="1" placeholder="3980"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">規格簡述</label>
+                <input type="text" id="newProdSpecs" placeholder="例如：香港行貨 · 5個風嘴"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200">
+              <div class="text-xs font-bold text-slate-700 mb-2">各平台報價 (HK$，留空代表未填入)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Fortress 豐澤</label>
+                  <input type="number" id="newPriceFortress" min="0" placeholder="選填"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Price.com.hk</label>
+                  <input type="number" id="newPricePrice" min="0" placeholder="選填"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">友和 YOHO</label>
+                  <input type="number" id="newPriceYoho" min="0" placeholder="選填"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">淘寶 Taobao</label>
+                  <input type="number" id="newPriceTaobao" min="0" placeholder="選填"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                儲存並加入格價清單
+              </button>
+              <button type="reset" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">重設</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Import / Export & Custom List -->
+        <div class="lg:col-span-2 space-y-5">
+          <div class="glass-card p-5">
+            <h3 class="font-bold text-sm text-slate-900 mb-1 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              批量匯入 / 匯出資料 (CSV / JSON)
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">你可以將自己整理嘅 CSV 或 JSON 格價表匯入，亦可以匯出備份。</p>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">匯出全部 JSON</button>
+              <button id="exportCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">匯出全部 CSV</button>
+              <label class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-medium transition cursor-pointer">
+                匯入 JSON / CSV
+                <input type="file" id="importFileInput" accept=".json,.csv" class="hidden" />
+              </label>
+            </div>
+            <div class="text-[11px] text-slate-400 bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
+              CSV 欄位範例：<code class="text-slate-600">name,brand,category,rrp,fortress,price,yoho,taobao,specs</code>
+            </div>
+          </div>
+
+          <div class="glass-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm text-slate-900">我自訂新增嘅產品 (<span id="customCount">0</span>)</h3>
+              <button id="clearCustomBtn" class="text-[11px] text-rose-600 hover:underline font-medium">清空自訂</button>
+            </div>
+            <div id="customListContainer" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WATCHLIST ==================== -->
+    <section id="tab-watchlist" class="tab-panel hidden animate-fade space-y-6">
+      <div class="glass-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">我的價格監察清單</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">設定目標心水價，系統會即場幫你計仲差幾多先到價（資料儲存在此瀏覽器）</p>
+          </div>
+          <button id="clearWatchlistBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition self-start sm:self-center">清空清單</button>
+        </div>
+
+        <div id="watchlistContainer" class="space-y-3"></div>
+        <div id="watchlistEmpty" class="hidden py-12 text-center text-slate-500">
+          <i data-lucide="bell-off" class="w-10 h-10 mx-auto mb-2 text-slate-300"></i>
+          <div class="font-semibold text-slate-700">暫時未有監察緊嘅產品</div>
+          <div class="text-xs mt-1">返去「格價總覽」撳入任何產品，就可以設定目標價監察。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] overflow-y-auto animate-fade">
+      <!-- Modal Header -->
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-5 sm:px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modalCategory" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600"></span>
+            <span id="modalVerdictBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h2 id="modalTitle" class="text-lg sm:text-xl font-bold text-slate-900"></h2>
+          <p id="modalSpecs" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="closeDetailBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Direct Real-Time 4-Platform Check Buttons -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600"></i>
+            即刻去四大平台核實最新即時報價：
+          </span>
+          <div class="flex flex-wrap gap-1.5" id="modalDirectLinks"></div>
+        </div>
+
+        <!-- Quick Summary & Buying Recommendation -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 rounded-xl p-4 border" id="modalAdviceBox">
+            <div class="flex items-center gap-2 font-bold text-sm mb-1.5" id="modalAdviceTitle"></div>
+            <p class="text-xs sm:text-sm leading-relaxed" id="modalAdviceText"></p>
+            <div class="mt-3 pt-3 border-t border-black/10 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+              <span>最佳預測入手月份：<strong id="modalBestWindow"></strong></span>
+              <span>預計低位區間：<strong id="modalExpectedLow"></strong></span>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-500">目前行貨最低參考 / 官方價</div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="text-2xl font-extrabold text-emerald-600" id="modalLowPrice"></span>
+                <span class="text-xs text-slate-400 line-through" id="modalRrp"></span>
+              </div>
+              <div class="text-xs text-slate-600 mt-0.5" id="modalSavingsText"></div>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="number" id="targetPriceInput" placeholder="目標價 (HK$)"
+                class="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button id="saveAlertBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition whitespace-nowrap">
+                加入監察
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price Trend Chart -->
+        <div class="rounded-xl border border-slate-200 p-4 bg-white">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="line-chart" class="w-4 h-4 text-blue-600"></i>
+              價格走勢圖 <span class="text-[11px] font-normal text-slate-400">(參考走勢模擬)</span>
+            </h3>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg self-start sm:self-center">
+              <button data-range="3" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">3個月</button>
+              <button data-range="6" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">6個月</button>
+              <button data-range="12" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-slate-900 transition">12個月</button>
+            </div>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Retailer Table + Net Cost Calculator -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 rounded-xl border border-slate-200 overflow-hidden bg-white">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="store" class="w-4 h-4 text-slate-700"></i>
+                各零售商報價比較
+              </h3>
+              <div class="flex items-center gap-1 text-xs">
+                <button data-wfilter="all" class="wfilter-btn px-2.5 py-1 rounded-md bg-slate-900 text-white font-medium">全部</button>
+                <button data-wfilter="official" class="wfilter-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-200 font-medium">行貨</button>
+                <button data-wfilter="parallel" class="wfilter-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-200 font-medium">水貨/淘寶/其他</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                    <th class="py-2.5 px-4 font-semibold">零售商</th>
+                    <th class="py-2.5 px-3 font-semibold">版本</th>
+                    <th class="py-2.5 px-3 font-semibold">價格 (HK$)</th>
+                    <th class="py-2.5 px-4 font-semibold">備註 / 優惠</th>
+                  </tr>
+                </thead>
+                <tbody id="modalRetailerBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Credit Card Net Price Calculator -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5 mb-1">
+                <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+                淨價計算機 (計信用卡回贈)
+              </h3>
+              <p class="text-[11px] text-slate-500 mb-3">試計埋網購回贈或商戶現金券後嘅實際入手價</p>
+
+              <div class="space-y-3 text-xs">
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">選擇參考商戶報價</label>
+                  <select id="calcRetailerSelect" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">信用卡回贈率 (%)</label>
+                  <input type="number" id="calcRebatePct" value="4" min="0" max="20" step="0.5"
+                    class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">額外即減 / 現金券 (HK$)</label>
+                  <input type="number" id="calcCoupon" value="80" min="0" step="10"
+                    class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">信用卡回贈上限 (HK$, 0 為無上限)</label>
+                  <input type="number" id="calcCap" value="400" min="0" step="50"
+                    class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-200">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>預計總回贈 + 即減</span>
+                <span class="font-semibold text-emerald-600" id="calcTotalSaved">-HK$0</span>
+              </div>
+              <div class="flex justify-between items-baseline mt-1">
+                <span class="text-xs font-semibold text-slate-700">估算實際淨價</span>
+                <span class="text-xl font-extrabold text-indigo-700" id="calcNetPrice">HK$0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[88vh] overflow-y-auto animate-fade">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="scale" class="w-5 h-5 text-blue-600"></i>
+          產品橫向格價比較 (豐澤 / Price / 友和 / 淘寶)
+        </h3>
+        <button id="closeCompareBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-x-auto" id="compareBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-fade">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>TechPrice HK（科格價）v2 · 支援豐澤 / Price.com.hk / 友和 YOHO / 淘寶 一鍵跨平台搜尋</div>
+      <div>想再部署上網同做 Google SEO？隨時話我知下一步。</div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== SEARCH URL BUILDERS ====================
+    const PLATFORMS = {
+      fortress: { name: 'Fortress 豐澤', url: (q) => `https://www.fortress.com.hk/zh-hk/search?text=${encodeURIComponent(q)}`, dot: 'bg-orange-500' },
+      price:    { name: 'Price.com.hk',  url: (q) => `https://www.price.com.hk/search.php?g=A&q=${encodeURIComponent(q)}`, dot: 'bg-emerald-500' },
+      yoho:     { name: '友和 YOHO',      url: (q) => `https://www.yohohongkong.com/zh-hk/search?q=${encodeURIComponent(q)}`, dot: 'bg-sky-500' },
+      taobao:   { name: '淘寶 Taobao',    url: (q) => `https://s.taobao.com/search?q=${encodeURIComponent(q)}`, dot: 'bg-amber-500' }
+    };
+
+    const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+
+    // ==================== GROUNDED BASE CATALOG (DEC 2026 HK) ====================
+    const BASE_PRODUCTS = [
+      {
+        id: 'iphone-17-pro-256',
+        name: 'Apple iPhone 17 Pro (256GB)',
+        searchKey: 'iPhone 17 Pro 256GB',
+        brand: 'Apple',
+        category: '手機',
+        specs: '6.3吋 · A19 Pro · 12GB RAM · 48MP 三鏡頭',
+        rrp: 9399,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '雙11 / 聖誕至 1 月初',
+        expectedLow: 'HK$7,900 – HK$8,300',
+        advice: 'HKTVmall 同 Price.com.hk 行貨已經較官方平咗超過 HK$1,100（約 12%）。如果你唔急住等翌年新機發佈前清貨，呢個價位相當接近近期低位。',
+        retailers: [
+          { name: 'Price.com.hk 細店參考 (水貨/特定)', type: 'parallel', price: 7848, note: '部分商戶現金價，購買前核實保養條款' },
+          { name: 'HKTVmall', type: 'official', price: 8199, note: '香港行貨優惠價（12月低位參考）' },
+          { name: 'Price.com.hk 行貨最低參考', type: 'official', price: 8240, note: '旺角/先達區間 HK$8,240–8,450' },
+          { name: 'csl', type: 'official', price: 8849, note: '淨機參考價，另有上台折扣' },
+          { name: 'DG Lifestyle Store', type: 'official', price: 8999, note: 'Apple 授權經銷商現貨' },
+          { name: 'Fortress 豐澤', type: 'official', price: 9199, note: '連門市支援，可疊加信用卡回贈' },
+          { name: 'Apple Store HK', type: 'official', price: 9399, note: '官方原價' }
+        ],
+        history: {
+          officialChain: [9399, 9399, 9399, 9299, 9299, 9199, 9199, 9249, 9199, 9199, 9099, 9199],
+          priceCom:      [8950, 8850, 8780, 8650, 8600, 8450, 8480, 8420, 8390, 8320, 8150, 8240]
+        }
+      },
+      {
+        id: 'iphone-17-256',
+        name: 'Apple iPhone 17 (256GB)',
+        searchKey: 'iPhone 17 256GB',
+        brand: 'Apple',
+        category: '手機',
+        specs: '標準旗艦 · 256GB 起跳 · 支援 eSIM',
+        rrp: 6899,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: '雙11 / 聖誕信用卡即減',
+        expectedLow: 'HK$6,000 – HK$6,450',
+        advice: '官方定價 HK$6,899 起（友和 YOHO 及各大授權零售商均參考此價）。建議先用上方跨平台連結對比當日 Price.com.hk 同友和現貨閃購優惠。',
+        retailers: [
+          { name: 'Apple Store / 友和 YOHO 參考', type: 'official', price: 6899, note: '香港官方建議售價（即時優惠請點擊上方核實）' }
+        ],
+        history: {
+          officialChain: [6899, 6899, 6899, 6899, 6899, 6799, 6799, 6799, 6799, 6699, 6599, 6899],
+          priceCom:      [6600, 6550, 6500, 6450, 6400, 6320, 6300, 6280, 6250, 6200, 6100, 6200]
+        }
+      },
+      {
+        id: 'iphone-air-256',
+        name: 'Apple iPhone Air (256GB)',
+        searchKey: 'iPhone Air 256GB',
+        brand: 'Apple',
+        category: '手機',
+        specs: '超薄機身 · 純 eSIM · 256GB',
+        rrp: 8599,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: '換季優惠 / 大節日網店減價',
+        expectedLow: 'HK$7,400 – HK$7,900',
+        advice: '官方發售價 HK$8,599，屬於輕薄定位機型（留意僅支援 eSIM）。入手前可先去 Price.com.hk 同友和對照實際門市折讓。',
+        retailers: [
+          { name: 'Apple Store / 友和 YOHO 參考', type: 'official', price: 8599, note: '香港官方建議售價' }
+        ],
+        history: {
+          officialChain: [8599, 8599, 8599, 8499, 8499, 8399, 8399, 8399, 8299, 8299, 8199, 8599],
+          priceCom:      [8200, 8150, 8050, 7950, 7900, 7800, 7750, 7700, 7650, 7600, 7450, 7550]
+        }
+      },
+      {
+        id: 'iphone-17-pro-max-256',
+        name: 'Apple iPhone 17 Pro Max (256GB)',
+        searchKey: 'iPhone 17 Pro Max 256GB',
+        brand: 'Apple',
+        category: '手機',
+        specs: '6.9吋 · A19 Pro · 48MP 三鏡頭 · 潛望長焦',
+        rrp: 10199,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: '雙11 / 12月聖誕',
+        expectedLow: 'HK$9,000 – HK$9,500',
+        advice: '官方售價 HK$10,199 起，高價機用信用卡迎新或大店現金回贈特別著數。買前可一鍵比較豐澤、友和同 Price.com.hk 即時價差。',
+        retailers: [
+          { name: 'Apple Store / 友和 YOHO 參考', type: 'official', price: 10199, note: '香港官方建議售價' }
+        ],
+        history: {
+          officialChain: [10199, 10199, 10199, 10099, 10099, 9999, 9999, 9999, 9899, 9899, 9799, 10199],
+          priceCom:      [9800, 9700, 9650, 9550, 9500, 9400, 9380, 9350, 9300, 9220, 9050, 9180]
+        }
+      },
+      {
+        id: 'samsung-s26-ultra-512',
+        name: 'Samsung Galaxy S26 Ultra 5G (12+512GB)',
+        searchKey: 'Galaxy S26 Ultra 512GB',
+        brand: 'Samsung',
+        category: '手機',
+        specs: '6.9吋 2K · Snapdragon 8 Elite Gen 5 · 200MP 四鏡 · 防窺屏',
+        rrp: 11780,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '上市 6 個月後 / 聖誕清貨',
+        expectedLow: 'HK$7,300 – HK$8,380',
+        advice: 'Android 旗艦跌價幅度一向明顯！Price.com.hk 行貨已做到 HK$8,198–8,380（較高價參考平逾 28%），水貨更低至 HK$7,300，係全年好抵玩嘅時間。',
+        retailers: [
+          { name: 'Price.com.hk 水貨最低參考', type: 'parallel', price: 7300, note: '旺角/先達多間五星商戶報價，核實保養' },
+          { name: 'Price.com.hk 行貨最低參考', type: 'official', price: 8198, note: '行貨報價區間 HK$8,198–9,780' },
+          { name: 'Fortress 豐澤參考 (256GB/512GB)', type: 'official', price: 11498, note: '連易賞錢積分及銀行優惠，買前核對容量' }
+        ],
+        history: {
+          officialChain: [11780, 11780, 11498, 11498, 11298, 11298, 10998, 10998, 10898, 10898, 10498, 11498],
+          priceCom:      [10900, 10300, 9900, 9550, 9200, 8950, 8750, 8600, 8480, 8380, 8250, 8198]
+        }
+      },
+      {
+        id: 'samsung-s26-ultra-256',
+        name: 'Samsung Galaxy S26 Ultra 5G (12+256GB)',
+        searchKey: 'Galaxy S26 Ultra 256GB',
+        brand: 'Samsung',
+        category: '手機',
+        specs: '6.9吋 · 12GB+256GB · 雙卡 eSIM · 5000mAh',
+        rrp: 9280,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '現時 / 下一代發佈前',
+        expectedLow: 'HK$6,380 – HK$7,500',
+        advice: 'Price.com.hk 行貨參考價 HK$7,480–9,280，水貨低位更去到 HK$6,380 左右，相比上市價非常吸引。',
+        retailers: [
+          { name: 'Price.com.hk 水貨參考', type: 'parallel', price: 6380, note: '水貨區間 HK$6,380–8,399' },
+          { name: 'Price.com.hk 行貨參考', type: 'official', price: 7480, note: '行貨區間 HK$7,480–9,280' }
+        ],
+        history: {
+          officialChain: [9280, 9280, 9180, 9080, 8980, 8880, 8780, 8680, 8580, 8480, 8280, 8399],
+          priceCom:      [8900, 8500, 8300, 8150, 7950, 7800, 7700, 7650, 7600, 7550, 7490, 7480]
+        }
+      },
+      {
+        id: 'macbook-air-13-m4',
+        name: 'Apple MacBook Air 13" M4 (16+256GB)',
+        searchKey: 'MacBook Air 13 M4',
+        brand: 'Apple',
+        category: '筆電',
+        specs: '13.6吋 · Apple M4 · 16GB RAM · 256GB SSD',
+        rrp: 9999,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: '7–9 月 Back to School',
+        expectedLow: 'HK$8,600 – HK$9,000',
+        advice: 'Price.com.hk 已做到 HK$9,100（平約 9%）；連鎖店豐澤/百老匯只平 HK$150–200。學生建議等教育價或疊網購信用卡。',
+        retailers: [
+          { name: 'Price.com.hk 行貨最低參考', type: 'official', price: 9100, note: '香港格價網參考低價' },
+          { name: 'Fortress 豐澤', type: 'official', price: 9799, note: '較 Apple 原價平 HK$200，可賺易賞錢' },
+          { name: 'Broadway 百老匯', type: 'official', price: 9849, note: '部分月份送電腦袋或配件券' },
+          { name: 'Apple Store HK', type: 'official', price: 9999, note: '官方原價' }
+        ],
+        history: {
+          officialChain: [9999, 9999, 9899, 9899, 9849, 9799, 9799, 9799, 9799, 9799, 9699, 9799],
+          priceCom:      [9650, 9550, 9490, 9420, 9350, 9220, 9200, 9180, 9150, 9120, 9050, 9100]
+        }
+      },
+      {
+        id: 'macbook-air-15-m4',
+        name: 'Apple MacBook Air 15" M4 (24+512GB)',
+        searchKey: 'MacBook Air 15 M4',
+        brand: 'Apple',
+        category: '筆電',
+        specs: '15.3吋 · Apple M4 (10-core GPU) · 24GB RAM · 512GB SSD',
+        rrp: 14999,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '現時 / 換代清貨期',
+        expectedLow: 'HK$9,888 – HK$10,500',
+        advice: '高配版喺 Price.com.hk 價差極大，低價已見 HK$9,888–10,048，買前記得核實係咪全新原裝未開封行貨。',
+        retailers: [
+          { name: 'Price.com.hk 低價參考', type: 'official', price: 9888, note: '市場區間 HK$10,048–12,150' },
+          { name: 'Fortress 豐澤', type: 'official', price: 14699, note: '連鎖行貨保障' },
+          { name: 'Broadway 百老匯', type: 'official', price: 14749, note: '門市現貨查詢' },
+          { name: 'Apple Store HK', type: 'official', price: 14999, note: '官方原價' }
+        ],
+        history: {
+          officialChain: [14999, 14999, 14899, 14899, 14799, 14799, 14749, 14699, 14699, 14699, 14599, 14699],
+          priceCom:      [13500, 13100, 12800, 12400, 11900, 11500, 11200, 10800, 10500, 10200, 9950, 9888]
+        }
+      },
+      {
+        id: 'ipad-air-11-m3-128',
+        name: 'Apple iPad Air 11" M3 (Wi-Fi 128GB)',
+        searchKey: 'iPad Air M3 128GB',
+        brand: 'Apple',
+        category: '平板',
+        specs: '11吋 Liquid Retina · Apple M3 · Wi-Fi 128GB',
+        rrp: 4780,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: 'Back to School / 618',
+        expectedLow: 'HK$4,200 – HK$4,500',
+        advice: 'Price.com.hk 報價區間 HK$4,489–4,780，折讓空間相對溫和；如果配合返學季送禮品卡或大店信用卡回贈會更抵。',
+        retailers: [
+          { name: 'Price.com.hk 最低參考', type: 'official', price: 4489, note: '報價區間 HK$4,489–4,780' },
+          { name: '連鎖店參考價', type: 'official', price: 4780, note: '留意豐澤/友和即時網購優惠' }
+        ],
+        history: {
+          officialChain: [4780, 4780, 4780, 4780, 4780, 4699, 4699, 4699, 4699, 4699, 4599, 4780],
+          priceCom:      [4680, 4650, 4620, 4590, 4550, 4520, 4500, 4490, 4490, 4490, 4450, 4489]
+        }
+      },
+      {
+        id: 'airpods-pro-3',
+        name: 'Apple AirPods Pro 3',
+        searchKey: 'AirPods Pro 3',
+        brand: 'Apple',
+        category: '耳機',
+        specs: '主動降噪 · 心率感測 · IP57 · 8 小時續航',
+        rrp: 1849,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '618 / 雙11 / 聖誕',
+        expectedLow: 'HK$1,399 – HK$1,599',
+        advice: 'Price.com.hk 行貨已低至 HK$1,399–1,690，SmarTone HK$1,639、HKTVmall HK$1,649、豐澤 HK$1,699，多渠道都好抵買。',
+        retailers: [
+          { name: 'Price.com.hk 行貨低價參考', type: 'official', price: 1399, note: '行貨報價區間 HK$1,399–1,690' },
+          { name: 'Price.com.hk 水貨參考', type: 'parallel', price: 1599, note: '部分細店報價，留意保養差異' },
+          { name: 'SmarTone', type: 'official', price: 1639, note: '12月低價授權渠道之一' },
+          { name: 'HKTVmall', type: 'official', price: 1649, note: '行貨網購方便疊加信用卡' },
+          { name: 'The Club', type: 'official', price: 1669, note: '可用積分扣減結帳金額' },
+          { name: 'Fortress 豐澤', type: 'official', price: 1699, note: '門市現貨，較原價平 HK$150' },
+          { name: 'Apple Store / DG Lifestyle', type: 'official', price: 1849, note: '官方原價' }
+        ],
+        history: {
+          officialChain: [1849, 1849, 1849, 1799, 1799, 1749, 1749, 1749, 1699, 1699, 1669, 1699],
+          priceCom:      [1720, 1680, 1650, 1620, 1599, 1540, 1520, 1499, 1480, 1450, 1420, 1399]
+        }
+      },
+      {
+        id: 'sony-wh1000xm6',
+        name: 'Sony WH-1000XM6 無線降噪耳機',
+        searchKey: 'Sony WH-1000XM6',
+        brand: 'Sony',
+        category: '耳機',
+        specs: '頭戴式旗艦主動降噪 · 多色選擇',
+        rrp: 2799,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: 'Black Friday / 1 月年尾清貨',
+        expectedLow: 'HK$2,100 – HK$2,250',
+        advice: '豐澤仲維持 HK$2,799，但 Price.com.hk 最低已見 HK$2,200（差幅逾 21%）。急用可直接喺格價網搵五星商戶或去淘寶比較價格。',
+        retailers: [
+          { name: 'Price.com.hk 最低參考', type: 'official', price: 2200, note: '市場區間 HK$2,200–2,799' },
+          { name: 'Fortress 豐澤', type: 'official', price: 2799, note: '多色現貨，配合 Mastercard 可減' }
+        ],
+        history: {
+          officialChain: [2799, 2799, 2799, 2799, 2799, 2699, 2799, 2799, 2699, 2699, 2599, 2799],
+          priceCom:      [2680, 2620, 2580, 2500, 2480, 2390, 2350, 2320, 2290, 2250, 2180, 2200]
+        }
+      },
+      {
+        id: 'nintendo-switch-2',
+        name: 'Nintendo Switch 2 (256GB 淨主機)',
+        searchKey: 'Nintendo Switch 2',
+        brand: 'Nintendo',
+        category: '遊戲機',
+        specs: '7.9吋 · 4K60 / 1080p 120fps · 256GB',
+        rrp: 3700,
+        verdict: 'buy',
+        verdictLabel: '值得入手',
+        bestWindow: '現時 (現貨充足) / 友和閃購',
+        expectedLow: 'HK$3,350 – HK$3,550',
+        advice: '友和 YOHO 同 Price.com.hk 淨主機已經做到 HK$3,450 左右，比豐澤 HK$3,700 平 HK$250；如揀遊戲同捆套裝（如 Mario Kart World）約 HK$3,750。',
+        retailers: [
+          { name: '友和 YOHO', type: 'official', price: 3450, note: '淨主機參考價；遊戲套裝約 HK$3,750，可查門市庫存' },
+          { name: 'Price.com.hk 行貨低價參考', type: 'official', price: 3450, note: '旺角/灣仔/觀塘商戶多數 HK$3,530–3,580' },
+          { name: 'Fortress 豐澤', type: 'official', price: 3700, note: '可享 Mastercard 網店即減 HK$80' }
+        ],
+        history: {
+          officialChain: [3750, 3750, 3700, 3700, 3700, 3700, 3700, 3700, 3700, 3700, 3650, 3700],
+          priceCom:      [3680, 3650, 3600, 3580, 3560, 3540, 3550, 3520, 3500, 3480, 3450, 3450]
+        }
+      },
+      {
+        id: 'ps5-slim-disc',
+        name: 'Sony PS5 Slim 光碟版 (1TB)',
+        searchKey: 'PS5 Slim 光碟版 1TB',
+        brand: 'Sony',
+        category: '遊戲機',
+        specs: 'CFI-2118A01 · 1TB SSD · 含 Ultra HD 藍光光碟機',
+        rrp: 4730,
+        verdict: 'wait',
+        verdictLabel: '建議等待 / 避炒價',
+        bestWindow: '熱潮回落後 / 淡季套裝',
+        expectedLow: 'HK$4,500 – HK$4,730',
+        advice: '旺季部分商戶或套裝出現高於官方建議價 HK$4,730 嘅炒價（達 HK$5,980–6,999），切勿追高，優先睇 The Club / 豐澤正價現貨。',
+        retailers: [
+          { name: '市場授權低價參考', type: 'official', price: 4520, note: '偶爾出現單機優惠' },
+          { name: 'The Club (Silver+ 會員)', type: 'official', price: 4630, note: '比官方建議價平 HK$100' },
+          { name: 'Fortress 豐澤 / Sony Store', type: 'official', price: 4730, note: '官方建議價；留意是否須連保養' },
+          { name: 'Price.com.hk 旺季高價參考', type: 'parallel', price: 5980, note: '炒價區間 HK$5,980–6,999，不建議追高' }
+        ],
+        history: {
+          officialChain: [4257, 4257, 4257, 4257, 4730, 4730, 4730, 4730, 4730, 4730, 4630, 4730],
+          priceCom:      [4100, 4050, 4080, 4150, 4650, 4780, 4820, 4950, 5200, 5500, 5850, 5980]
+        }
+      },
+      {
+        id: 'ps5-slim-digital',
+        name: 'Sony PS5 Slim 數碼版 (825GB)',
+        searchKey: 'PS5 Slim 數碼版',
+        brand: 'Sony',
+        category: '遊戲機',
+        specs: 'CFI-2118B01 · 825GB SSD · 無光碟機',
+        rrp: 4257,
+        verdict: 'watch',
+        verdictLabel: '可以觀望',
+        bestWindow: '聖誕信用卡即減期 / 1 月後',
+        expectedLow: 'HK$3,950 – HK$4,157',
+        advice: '豐澤做到正價 HK$4,257，可疊加 Mastercard 網店即減 HK$80 同恒生 +FUN Dollars 回贈，比炒價划算好多。',
+        retailers: [
+          { name: '授權零售低價參考', type: 'official', price: 3950, note: '優惠期區間 HK$3,950–4,480' },
+          { name: 'The Club (Silver+ 會員)', type: 'official', price: 4157, note: '會員專享即減 HK$100' },
+          { name: 'Fortress 豐澤 / Sony Store', type: 'official', price: 4257, note: '享 Mastercard 即減 $80 / 銀行回贈' }
+        ],
+        history: {
+          officialChain: [3780, 3780, 3780, 3780, 4257, 4257, 4257, 4257, 4257, 4257, 4157, 4257],
+          priceCom:      [3650, 3620, 3600, 3690, 4100, 4050, 4020, 4120, 4150, 4100, 4080, 3950]
+        }
+      }
+    ];
+
+    const DISCOUNT_CALENDAR = [
+      { month: '1–2 月', title: '農曆新年 & 利是消費期', level: 'medium', desc: '豐澤、友和 YOHO、百老匯推出賀年抽獎及銀行回贈加碼，適合買家用電器、平板同耳機。', bestFor: '耳機、影音、家電' },
+      { month: '3–4 月', title: '春季開倉 & 舊款清貨', level: 'medium', desc: '各大 Android 旗艦發佈後，上代型號及筆電會喺格價網出現明顯跌價。', bestFor: 'Android 手機、上代筆電' },
+      { month: '6 月', title: '618 年中網購節', level: 'high', desc: '淘寶天貓、HKTVmall 同友和網購優惠爆發，配件、耳機同數碼周邊全年極抵時段。', bestFor: '淘寶配件、耳機、數碼周邊' },
+      { month: '7–9 月', title: 'Back to School 返學季', level: 'high', desc: 'Apple 官方及教育商店開跑，MacBook / iPad 送禮品卡或配件，學生全年最好時機。', bestFor: 'MacBook、iPad、學生裝備' },
+      { month: '9–10 月', title: '新 iPhone 發佈換代期', level: 'medium', desc: '上代 iPhone 官價下調兼細店清貨；新機首月較少折讓，唔急用建議等 11 月。', bestFor: '上代 iPhone' },
+      { month: '11 月', title: '雙11 & Black Friday', level: 'high', desc: '全年最大型跨平台折讓期！新 iPhone、Sony 耳機、淘寶配件同主機常現全年低位。', bestFor: '全線科技產品' },
+      { month: '12 月', title: '雙12 & 聖誕銀行優惠期', level: 'high', desc: '豐澤、友和推聖誕優惠、Mastercard 即減同信用卡額外 +FUN Dollars / 獎賞錢，疊加回贈極抵。', bestFor: '聖誕送禮、iPhone、Switch 2' }
+    ];
+
+    // ==================== STATE ====================
+    let state = {
+      tab: 'overview',
+      category: 'all',
+      onlyBuyNow: false,
+      search: '',
+      sort: 'savings',
+      selectedProductId: null,
+      chartRange: 12,
+      retailerFilter: 'all',
+      compareIds: [],
+      watchlist: [],
+      customProducts: []
+    };
+
+    let trendChartInstance = null;
+
+    function getAllProducts() {
+      return [...state.customProducts, ...BASE_PRODUCTS];
+    }
+
+    // Safe localStorage helpers
+    function loadState() {
+      try {
+        const w = localStorage.getItem('techprice_hk_watchlist_v2') || localStorage.getItem('techprice_hk_watchlist_v1');
+        if (w) state.watchlist = JSON.parse(w);
+      } catch (e) { state.watchlist = []; }
+      try {
+        const c = localStorage.getItem('techprice_hk_custom_v2');
+        if (c) state.customProducts = JSON.parse(c);
+      } catch (e) { state.customProducts = []; }
+    }
+
+    function saveWatchlist() {
+      try { localStorage.setItem('techprice_hk_watchlist_v2', JSON.stringify(state.watchlist)); } catch (e) {}
+    }
+
+    function saveCustomProducts() {
+      try { localStorage.setItem('techprice_hk_custom_v2', JSON.stringify(state.customProducts)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    const fmt = (n) => 'HK$' + Math.round(n).toLocaleString('en-HK');
+
+    function getOfficialLow(p) {
+      const officials = p.retailers.filter(r => r.type === 'official');
+      return officials.length ? Math.min(...officials.map(r => r.price)) : Math.min(...p.retailers.map(r => r.price));
+    }
+
+    function getSavingsPct(p) {
+      const low = getOfficialLow(p);
+      return p.rrp > 0 ? Math.round(((p.rrp - low) / p.rrp) * 100) : 0;
+    }
+
+    function getVerdictClasses(verdict) {
+      if (verdict === 'buy') return { badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200', box: 'bg-emerald-50 border-emerald-200 text-emerald-950', icon: 'check-circle-2' };
+      if (verdict === 'watch') return { badge: 'bg-amber-100 text-amber-800 border border-amber-200', box: 'bg-amber-50 border-amber-200 text-amber-950', icon: 'eye' };
+      return { badge: 'bg-rose-100 text-rose-800 border border-rose-200', box: 'bg-rose-50 border-rose-200 text-rose-950', icon: 'clock' };
+    }
+
+    function updateLiveSearchLinks() {
+      const q = document.getElementById('liveSearchInput').value.trim();
+      document.querySelectorAll('#livePlatformLinks a').forEach(a => {
+        const key = a.dataset.plat;
+        a.href = q ? PLATFORMS[key].url(q) : {
+          fortress: 'https://www.fortress.com.hk/zh-hk/',
+          price: 'https://www.price.com.hk/',
+          yoho: 'https://www.yohohongkong.com/zh-hk/',
+          taobao: 'https://s.taobao.com/'
+        }[key];
+      });
+    }
+
+    function makeSimHistory(rrp, low) {
+      const officialChain = [];
+      const priceCom = [];
+      for (let i = 0; i < 12; i++) {
+        const t = i / 11;
+        officialChain.push(Math.round(rrp - (rrp - Math.max(low, rrp * 0.94)) * t * 0.6));
+        priceCom.push(Math.round(rrp * 0.96 - (rrp * 0.96 - low) * t));
+      }
+      return { officialChain, priceCom };
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderKPIs() {
+      const all = getAllProducts();
+      document.getElementById('kpiTotalProducts').textContent = all.length;
+      document.getElementById('kpiBuyNowCount').textContent = all.filter(p => p.verdict === 'buy').length;
+      const avgPct = all.length ? Math.round(all.reduce((sum, p) => sum + Math.max(0, getSavingsPct(p)), 0) / all.length) : 0;
+      document.getElementById('kpiAvgSavings').textContent = avgPct + '%';
+      document.getElementById('watchlistBadge').textContent = state.watchlist.length;
+      document.getElementById('compareCount').textContent = state.compareIds.length;
+      document.getElementById('customCount').textContent = state.customProducts.length;
+    }
+
+    function renderProductGrid() {
+      const all = getAllProducts();
+      const q = state.search.trim().toLowerCase();
+      let list = all.filter(p => {
+        if (state.category !== 'all' && p.category !== state.category) return false;
+        if (state.onlyBuyNow && p.verdict !== 'buy') return false;
+        if (q && !(p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.specs.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const verdictRank = { buy: 0, watch: 1, wait: 2 };
+      if (state.sort === 'savings') list.sort((a, b) => getSavingsPct(b) - getSavingsPct(a));
+      else if (state.sort === 'priceAsc') list.sort((a, b) => getOfficialLow(a) - getOfficialLow(b));
+      else if (state.sort === 'priceDesc') list.sort((a, b) => getOfficialLow(b) - getOfficialLow(a));
+      else if (state.sort === 'verdict') list.sort((a, b) => verdictRank[a.verdict] - verdictRank[b.verdict]);
+
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const low = getOfficialLow(p);
+        const fortress = p.retailers.find(r => r.name.includes('Fortress'));
+        const yoho = p.retailers.find(r => r.name.includes('友和'));
+        const savings = p.rrp - low;
+        const pct = getSavingsPct(p);
+        const vStyle = getVerdictClasses(p.verdict);
+        const inCompare = state.compareIds.includes(p.id);
+        const inWatch = state.watchlist.some(w => w.id === p.id);
+        const sk = encodeURIComponent(p.searchKey || p.name);
+
+        return `
+          <article class="glass-card glass-card-hover p-5 flex flex-col justify-between gap-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${p.category} · ${p.brand}${p.isCustom ? ' · 自訂' : ''}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${vStyle.badge}">${p.verdictLabel}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug cursor-pointer hover:text-blue-600 transition" data-open-id="${p.id}">${p.name}</h3>
+              <p class="text-xs text-slate-500 mt-1">${p.specs}</p>
+
+              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-xs text-slate-500">行貨最低參考</span>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-xl font-extrabold text-emerald-600">${fmt(low)}</span>
+                    ${savings > 0 ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">-${pct}%</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>${yoho ? '友和 ' + fmt(yoho.price) : (fortress ? '豐澤 ' + fmt(fortress.price) : '參考原價')}</span>
+                  <span class="line-through text-slate-400">原價 ${fmt(p.rrp)}</span>
+                </div>
+              </div>
+
+              <!-- Quick 4-Platform Direct Links -->
+              <div class="mt-3 flex flex-wrap gap-1">
+                <a href="https://www.fortress.com.hk/zh-hk/search?text=${sk}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-orange-50 hover:bg-orange-100 text-orange-700 text-[10px] font-semibold border border-orange-200/70 transition">豐澤查價</a>
+                <a href="https://www.price.com.hk/search.php?g=A&q=${sk}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-semibold border border-emerald-200/70 transition">Price</a>
+                <a href="https://www.yohohongkong.com/zh-hk/search?q=${sk}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] font-semibold border border-sky-200/70 transition">友和</a>
+                <a href="https://s.taobao.com/search?q=${sk}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-semibold border border-amber-200/70 transition">淘寶</a>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+              <button data-open-id="${p.id}" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                走勢及格價
+              </button>
+              <button data-compare-id="${p.id}" title="加入橫向比較"
+                class="p-2 rounded-xl border text-xs font-medium transition ${inCompare ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                <i data-lucide="scale" class="w-4 h-4"></i>
+              </button>
+              <button data-quick-watch="${p.id}" title="${inWatch ? '已在監察清單' : '快速加入監察'}"
+                class="p-2 rounded-xl border text-xs font-medium transition ${inWatch ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderCustomList() {
+      const el = document.getElementById('customListContainer');
+      document.getElementById('customCount').textContent = state.customProducts.length;
+      if (!state.customProducts.length) {
+        el.innerHTML = `<div class="text-slate-400 py-4 text-center">暫時未有自訂新增產品。</div>`;
+        return;
+      }
+      el.innerHTML = state.customProducts.map(p => `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 truncate">${p.name}</div>
+            <div class="text-[11px] text-slate-500">原價 ${fmt(p.rrp)} · 低價 ${fmt(getOfficialLow(p))}</div>
+          </div>
+          <button data-remove-custom="${p.id}" class="text-rose-500 hover:text-rose-700 font-medium shrink-0">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCalendar() {
+      document.getElementById('calendarGrid').innerHTML = DISCOUNT_CALENDAR.map(item => {
+        const isHigh = item.level === 'high';
+        return `
+          <div class="rounded-xl border p-4 ${isHigh ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-slate-200'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">${item.month}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isHigh ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isHigh ? '🔥 高折扣期' : '指定品類優惠'}
+              </span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${item.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.desc}</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-200/70 text-[11px] text-slate-500">
+              焦點類別：<strong class="text-slate-800">${item.bestFor}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWatchlist() {
+      const container = document.getElementById('watchlistContainer');
+      const empty = document.getElementById('watchlistEmpty');
+      const all = getAllProducts();
+      renderKPIs();
+
+      if (!state.watchlist.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = state.watchlist.map(item => {
+        const p = all.find(x => x.id === item.id);
+        if (!p) return '';
+        const low = getOfficialLow(p);
+        const diff = low - item.targetPrice;
+        const reached = diff <= 0;
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900 text-sm sm:text-base cursor-pointer hover:text-blue-600" data-open-id="${p.id}">${p.name}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${reached ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                  ${reached ? '已到目標價！' : '仲差 ' + fmt(diff)}
+                </span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1">
+                現時行貨低價：<strong class="text-slate-800">${fmt(low)}</strong> · 目標入手價：<strong class="text-blue-600">${fmt(item.targetPrice)}</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-open-id="${p.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">睇走勢</button>
+              <button data-remove-watch="${p.id}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition">移除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== DETAIL MODAL & CHART ====================
+    function openDetailModal(productId) {
+      const p = getAllProducts().find(x => x.id === productId);
+      if (!p) return;
+      state.selectedProductId = productId;
+      state.retailerFilter = 'all';
+
+      const vStyle = getVerdictClasses(p.verdict);
+      const low = getOfficialLow(p);
+      const saved = p.rrp - low;
+      const pct = getSavingsPct(p);
+
+      document.getElementById('modalCategory').textContent = `${p.category} · ${p.brand}`;
+      const badge = document.getElementById('modalVerdictBadge');
+      badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${vStyle.badge}`;
+      badge.textContent = p.verdictLabel;
+
+      document.getElementById('modalTitle').textContent = p.name;
+      document.getElementById('modalSpecs').textContent = p.specs;
+
+      const sk = p.searchKey || p.name;
+      document.getElementById('modalDirectLinks').innerHTML = Object.entries(PLATFORMS).map(([k, plat]) => `
+        <a href="${plat.url(sk)}" target="_blank" rel="noopener noreferrer"
+          class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-700 hover:text-blue-700 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full ${plat.dot}"></span>${plat.name}
+        </a>
+      `).join('');
+
+      const box = document.getElementById('modalAdviceBox');
+      box.className = `md:col-span-2 rounded-xl p-4 border ${vStyle.box}`;
+      document.getElementById('modalAdviceTitle').innerHTML = `<i data-lucide="${vStyle.icon}" class="w-4 h-4"></i> 入手時機建議：${p.verdictLabel}`;
+      document.getElementById('modalAdviceText').textContent = p.advice;
+      document.getElementById('modalBestWindow').textContent = p.bestWindow;
+      document.getElementById('modalExpectedLow').textContent = p.expectedLow;
+
+      document.getElementById('modalLowPrice').textContent = fmt(low);
+      document.getElementById('modalRrp').textContent = fmt(p.rrp);
+      document.getElementById('modalSavingsText').textContent = saved > 0
+        ? `較官方價平 ${fmt(saved)}（約 ${pct}%）`
+        : '目前貼近官方建議價';
+
+      const existingWatch = state.watchlist.find(w => w.id === p.id);
+      document.getElementById('targetPriceInput').value = existingWatch ? existingWatch.targetPrice : Math.round(low * 0.95 / 10) * 10;
+
+      document.querySelectorAll('.wfilter-btn').forEach(btn => {
+        const isAll = btn.dataset.wfilter === 'all';
+        btn.className = `wfilter-btn px-2.5 py-1 rounded-md font-medium ${isAll ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'}`;
+      });
+
+      renderModalRetailers(p);
+      populateCalculator(p);
+      renderTrendChart(p);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      lucide.createIcons();
+    }
+
+    function renderModalRetailers(p) {
+      let rows = [...p.retailers].sort((a, b) => a.price - b.price);
+      if (state.retailerFilter !== 'all') rows = rows.filter(r => r.type === state.retailerFilter);
+      const minPrice = rows.length ? rows[0].price : 0;
+
+      document.getElementById('modalRetailerBody').innerHTML = rows.length ? rows.map(r => `
+        <tr class="${r.price === minPrice ? 'bg-emerald-50/50' : 'hover:bg-slate-50'}">
+          <td class="py-3 px-4 font-semibold text-slate-900">
+            ${r.name}
+            ${r.price === minPrice ? '<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">最低</span>' : ''}
+          </td>
+          <td class="py-3 px-3">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded ${r.type === 'official' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}">
+              ${r.type === 'official' ? '行貨' : '水貨/其他'}
+            </span>
+          </td>
+          <td class="py-3 px-3 font-bold ${r.price === minPrice ? 'text-emerald-700' : 'text-slate-900'}">${fmt(r.price)}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${r.note}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="py-6 text-center text-xs text-slate-400">呢個分類暫時冇商戶報價，可以直接用上方連結即時查價。</td></tr>`;
+    }
+
+    function populateCalculator(p) {
+      const sel = document.getElementById('calcRetailerSelect');
+      sel.innerHTML = [...p.retailers]
+        .sort((a, b) => a.price - b.price)
+        .map(r => `<option value="${r.price}">${r.name} (${fmt(r.price)})</option>`)
+        .join('');
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      const base = parseFloat(document.getElementById('calcRetailerSelect').value) || 0;
+      const pct = Math.max(0, parseFloat(document.getElementById('calcRebatePct').value) || 0);
+      const coupon = Math.max(0, parseFloat(document.getElementById('calcCoupon').value) || 0);
+      const cap = Math.max(0, parseFloat(document.getElementById('calcCap').value) || 0);
+
+      let rebate = base * (pct / 100);
+      if (cap > 0) rebate = Math.min(rebate, cap);
+      const totalSaved = Math.min(base, Math.round(rebate + coupon));
+      const net = Math.max(0, Math.round(base - totalSaved));
+
+      document.getElementById('calcTotalSaved').textContent = '-' + fmt(totalSaved);
+      document.getElementById('calcNetPrice').textContent = fmt(net);
+    }
+
+    function renderTrendChart(p) {
+      const canvas = document.getElementById('trendChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const count = state.chartRange;
+      const labels = MONTHS.slice(12 - count);
+      const chainData = p.history.officialChain.slice(12 - count);
+      const priceComData = p.history.priceCom.slice(12 - count);
+      const rrpLine = labels.map(() => p.rrp);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: '官方建議價', data: rrpLine, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false },
+            { label: '大型連鎖店 (豐澤/友和)', data: chainData, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.08)', borderWidth: 2.5, tension: 0.3, pointRadius: 3 },
+            { label: 'Price.com.hk / 市場低位', data: priceComData, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', borderWidth: 2.5, tension: 0.3, pointRadius: 3, fill: true }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: HK$${Number(c.parsed.y).toLocaleString('en-HK')}` } }
+          },
+          scales: {
+            y: { ticks: { font: { size: 11 }, callback: (v) => '$' + Number(v).toLocaleString('en-HK') }, grid: { color: '#f1f5f9' } },
+            x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function openCompareModal() {
+      const all = getAllProducts();
+      const body = document.getElementById('compareBody');
+      if (!state.compareIds.length) {
+        body.innerHTML = `<div class="py-10 text-center text-slate-500 text-sm">你未揀選任何產品。喺「格價總覽」撳產品卡片上嘅 <strong>天秤圖示</strong> 就可以加入比較（最多 4 件）。</div>`;
+      } else {
+        const items = state.compareIds.map(id => all.find(p => p.id === id)).filter(Boolean);
+        body.innerHTML = `
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 pr-4 text-slate-500 font-semibold w-32">比較項目</th>
+                ${items.map(p => `
+                  <th class="py-2.5 px-3 font-bold text-slate-900 min-w-[160px]">
+                    <div class="flex items-start justify-between gap-2">
+                      <span>${p.name}</span>
+                      <button data-remove-compare="${p.id}" class="text-slate-400 hover:text-rose-500 text-xs">移除</button>
+                    </div>
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">官方建議價</td>${items.map(p => `<td class="py-3 px-3 text-slate-600">${fmt(p.rrp)}</td>`).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">行貨最低參考</td>${items.map(p => `<td class="py-3 px-3 font-extrabold text-emerald-600">${fmt(getOfficialLow(p))}</td>`).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">最高折讓幅度</td>${items.map(p => `<td class="py-3 px-3 font-semibold text-indigo-600">-${getSavingsPct(p)}%</td>`).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">Fortress 豐澤</td>${items.map(p => { const r = p.retailers.find(x => x.name.includes('Fortress')); return `<td class="py-3 px-3 text-slate-800">${r ? fmt(r.price) : '—'}</td>`; }).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">友和 YOHO</td>${items.map(p => { const r = p.retailers.find(x => x.name.includes('友和')); return `<td class="py-3 px-3 text-slate-800">${r ? fmt(r.price) : '—'}</td>`; }).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">淘寶 Taobao</td>${items.map(p => { const r = p.retailers.find(x => x.name.includes('淘寶')); return `<td class="py-3 px-3 text-slate-800">${r ? fmt(r.price) : '即時查價'}</td>`; }).join('')}</tr>
+              <tr><td class="py-3 pr-4 text-slate-500 font-medium">入手建議</td>${items.map(p => { const v = getVerdictClasses(p.verdict); return `<td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${v.badge}">${p.verdictLabel}</span></td>`; }).join('')}</tr>
+            </tbody>
+          </table>
+        `;
+      }
+      const modal = document.getElementById('compareModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-panel').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.className = 'nav-tab tab-active px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5';
+        } else {
+          b.className = 'nav-tab text-slate-600 hover:bg-slate-100 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition flex items-center gap-1.5';
+        }
+      });
+      if (tab === 'watchlist') renderWatchlist();
+      if (tab === 'manage') renderCustomList();
+    }
+
+    // ==================== IMPORT / EXPORT ====================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildCustomProduct({ name, brand, category, rrp, specs, fortress, price, yoho, taobao }) {
+      const retailers = [];
+      if (fortress > 0) retailers.push({ name: 'Fortress 豐澤', type: 'official', price: fortress, note: '自訂輸入報價' });
+      if (price > 0) retailers.push({ name: 'Price.com.hk', type: 'official', price: price, note: '自訂輸入報價' });
+      if (yoho > 0) retailers.push({ name: '友和 YOHO', type: 'official', price: yoho, note: '自訂輸入報價' });
+      if (taobao > 0) retailers.push({ name: '淘寶 Taobao', type: 'parallel', price: taobao, note: '自訂輸入報價（未計運費）' });
+      if (!retailers.length) retailers.push({ name: '官方建議價參考', type: 'official', price: rrp, note: '未輸入商戶價' });
+
+      const low = Math.min(...retailers.filter(r => r.type === 'official').map(r => r.price), rrp);
+      const pct = rrp > 0 ? ((rrp - low) / rrp) * 100 : 0;
+      const verdict = pct >= 12 ? 'buy' : (pct >= 5 ? 'watch' : 'wait');
+      const verdictLabel = verdict === 'buy' ? '值得入手' : (verdict === 'watch' ? '可以觀望' : '貼近原價');
+
+      return {
+        id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        isCustom: true,
+        name: name.trim(),
+        searchKey: name.trim(),
+        brand: (brand || '自訂').trim(),
+        category: category || '手機',
+        specs: (specs || '使用者自訂追蹤項目').trim(),
+        rrp: Number(rrp) || low,
+        verdict,
+        verdictLabel,
+        bestWindow: '雙11 / 618 / 聖誕',
+        expectedLow: `${fmt(low * 0.92)} – ${fmt(low)}`,
+        advice: `此為你手動新增或匯入嘅追蹤產品，目前低位較原價慳 ${Math.max(0, Math.round(pct))}%。可隨時點擊上方連結去豐澤、Price.com.hk、友和及淘寶核實即時報價。`,
+        retailers,
+        history: makeSimHistory(Number(rrp) || low, low)
+      };
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function initEvents() {
+      document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('overview'));
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // Live cross-platform search
+      const liveInput = document.getElementById('liveSearchInput');
+      liveInput.addEventListener('input', updateLiveSearchLinks);
+      document.getElementById('liveSearchOpenAllBtn').addEventListener('click', () => {
+        const q = liveInput.value.trim();
+        if (!q) {
+          showToast('請先輸入想搵價嘅產品名稱！');
+          liveInput.focus();
+          return;
+        }
+        updateLiveSearchLinks();
+        window.open(PLATFORMS.price.url(q), '_blank', 'noopener,noreferrer');
+        showToast(`已打開 Price.com.hk 搜尋「${q}」— 旁邊可逐一點擊豐澤/友和/淘寶`);
+      });
+
+      document.getElementById('emptyStateSearchBtn').addEventListener('click', () => {
+        const q = document.getElementById('searchInput').value.trim();
+        if (q) {
+          liveInput.value = q;
+          updateLiveSearchLinks();
+          window.open(PLATFORMS.price.url(q), '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderProductGrid();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderProductGrid();
+      });
+
+      document.querySelectorAll('.cat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.category = chip.dataset.cat;
+          document.querySelectorAll('.cat-chip').forEach(c => {
+            c.classList.remove('chip-active');
+            c.classList.add('bg-white', 'text-slate-600');
+          });
+          chip.classList.add('chip-active');
+          chip.classList.remove('bg-white', 'text-slate-600');
+          renderProductGrid();
+        });
+      });
+
+      document.getElementById('onlyBuyNowBtn').addEventListener('click', (e) => {
+        state.onlyBuyNow = !state.onlyBuyNow;
+        e.currentTarget.classList.toggle('ring-2', state.onlyBuyNow);
+        e.currentTarget.classList.toggle('ring-emerald-500', state.onlyBuyNow);
+        e.currentTarget.classList.toggle('bg-emerald-600', state.onlyBuyNow);
+        e.currentTarget.classList.toggle('text-white', state.onlyBuyNow);
+        renderProductGrid();
+      });
+
+      // Add custom product form
+      document.getElementById('addProductForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const prod = buildCustomProduct({
+          name: document.getElementById('newProdName').value,
+          brand: document.getElementById('newProdBrand').value,
+          category: document.getElementById('newProdCat').value,
+          rrp: Number(document.getElementById('newProdRrp').value),
+          specs: document.getElementById('newProdSpecs').value,
+          fortress: Number(document.getElementById('newPriceFortress').value) || 0,
+          price: Number(document.getElementById('newPricePrice').value) || 0,
+          yoho: Number(document.getElementById('newPriceYoho').value) || 0,
+          taobao: Number(document.getElementById('newPriceTaobao').value) || 0
+        });
+        state.customProducts.unshift(prod);
+        saveCustomProducts();
+        renderKPIs();
+        renderProductGrid();
+        renderCustomList();
+        e.target.reset();
+        showToast(`已新增「${prod.name}」到格價清單！`);
+      });
+
+      document.getElementById('clearCustomBtn').addEventListener('click', () => {
+        state.customProducts = [];
+        saveCustomProducts();
+        renderKPIs();
+        renderProductGrid();
+        renderCustomList();
+        showToast('已清空所有自訂產品');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile('techprice_hk_products.json', JSON.stringify(getAllProducts(), null, 2), 'application/json');
+        showToast('已匯出 JSON 檔案');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const header = 'name,brand,category,rrp,fortress,price,yoho,taobao,specs';
+        const rows = getAllProducts().map(p => {
+          const getP = (kw) => {
+            const found = p.retailers.find(r => r.name.includes(kw));
+            return found ? found.price : '';
+          };
+          const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          return [esc(p.name), esc(p.brand), esc(p.category), p.rrp, getP('Fortress'), getP('Price'), getP('友和'), getP('淘寶'), esc(p.specs)].join(',');
+        });
+        downloadFile('techprice_hk_products.csv', [header, ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('已匯出 CSV 檔案');
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '');
+            let added = 0;
+            if (file.name.endsWith('.json')) {
+              const arr = JSON.parse(text);
+              if (Array.isArray(arr)) {
+                arr.forEach(item => {
+                  if (item && item.name && item.rrp) {
+                    state.customProducts.unshift(item.retailers ? { ...item, isCustom: true, id: 'custom-' + Date.now() + '-' + added } : buildCustomProduct(item));
+                    added++;
+                  }
+                });
+              }
+            } else {
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                if (cols[0] && Number(cols[3]) > 0) {
+                  state.customProducts.unshift(buildCustomProduct({
+                    name: cols[0], brand: cols[1], category: cols[2], rrp: Number(cols[3]),
+                    fortress: Number(cols[4]) || 0, price: Number(cols[5]) || 0,
+                    yoho: Number(cols[6]) || 0, taobao: Number(cols[7]) || 0, specs: cols[8] || ''
+                  }));
+                  added++;
+                }
+              }
+            }
+            saveCustomProducts();
+            renderKPIs();
+            renderProductGrid();
+            renderCustomList();
+            showToast(`成功匯入 ${added} 件產品`);
+          } catch (err) {
+            showToast('匯入失敗，請檢查 JSON/CSV 格式');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Delegated clicks
+      document.addEventListener('click', (e) => {
+        const openEl = e.target.closest('[data-open-id]');
+        if (openEl) { openDetailModal(openEl.dataset.openId); return; }
+
+        const cmpEl = e.target.closest('[data-compare-id]');
+        if (cmpEl) {
+          const id = cmpEl.dataset.compareId;
+          const idx = state.compareIds.indexOf(id);
+          if (idx >= 0) { state.compareIds.splice(idx, 1); showToast('已從比較清單移除'); }
+          else if (state.compareIds.length >= 4) { showToast('最多可以同時比較 4 件產品'); }
+          else { state.compareIds.push(id); showToast('已加入橫向比較清單'); }
+          renderKPIs(); renderProductGrid(); return;
+        }
+
+        const rmCmp = e.target.closest('[data-remove-compare]');
+        if (rmCmp) {
+          state.compareIds = state.compareIds.filter(i => i !== rmCmp.dataset.removeCompare);
+          renderKPIs(); renderProductGrid(); openCompareModal(); return;
+        }
+
+        const qw = e.target.closest('[data-quick-watch]');
+        if (qw) {
+          const id = qw.dataset.quickWatch;
+          const existing = state.watchlist.findIndex(w => w.id === id);
+          if (existing >= 0) { state.watchlist.splice(existing, 1); showToast('已從監察清單移除'); }
+          else {
+            const p = getAllProducts().find(x => x.id === id);
+            const target = Math.round(getOfficialLow(p) * 0.95 / 10) * 10;
+            state.watchlist.push({ id, targetPrice: target });
+            showToast(`已加入監察（目標價 ${fmt(target)}）`);
+          }
+          saveWatchlist(); renderKPIs(); renderProductGrid(); return;
+        }
+
+        const rmW = e.target.closest('[data-remove-watch]');
+        if (rmW) {
+          state.watchlist = state.watchlist.filter(w => w.id !== rmW.dataset.removeWatch);
+          saveWatchlist(); renderWatchlist(); renderProductGrid(); showToast('已移除監察項目'); return;
+        }
+
+        const rmC = e.target.closest('[data-remove-custom]');
+        if (rmC) {
+          state.customProducts = state.customProducts.filter(c => c.id !== rmC.dataset.removeCustom);
+          saveCustomProducts(); renderKPIs(); renderCustomList(); renderProductGrid(); showToast('已刪除自訂產品');
+        }
+      });
+
+      // Detail modal close & actions
+      const closeDetail = () => {
+        document.getElementById('detailModal').classList.add('hidden');
+        document.getElementById('detailModal').classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+      };
+      document.getElementById('closeDetailBtn').addEventListener('click', closeDetail);
+      document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartRange = Number(btn.dataset.range);
+          document.querySelectorAll('.range-btn').forEach(b => b.className = 'range-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition');
+          btn.className = 'range-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white shadow-sm text-slate-900 transition';
+          const p = getAllProducts().find(x => x.id === state.selectedProductId);
+          if (p) renderTrendChart(p);
+        });
+      });
+
+      document.querySelectorAll('.wfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.retailerFilter = btn.dataset.wfilter;
+          document.querySelectorAll('.wfilter-btn').forEach(b => b.className = 'wfilter-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-200 font-medium');
+          btn.className = 'wfilter-btn px-2.5 py-1 rounded-md bg-slate-900 text-white font-medium';
+          const p = getAllProducts().find(x => x.id === state.selectedProductId);
+          if (p) renderModalRetailers(p);
+        });
+      });
+
+      document.getElementById('saveAlertBtn').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('targetPriceInput').value);
+        if (!val || val <= 0) { showToast('請輸入有效嘅目標價格'); return; }
+        const id = state.selectedProductId;
+        const idx = state.watchlist.findIndex(w => w.id === id);
+        if (idx >= 0) state.watchlist[idx].targetPrice = Math.round(val);
+        else state.watchlist.push({ id, targetPrice: Math.round(val) });
+        saveWatchlist(); renderKPIs(); renderProductGrid(); showToast(`已設定目標價監察：${fmt(val)}`);
+      });
+
+      ['calcRetailerSelect', 'calcRebatePct', 'calcCoupon', 'calcCap'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+        document.getElementById(id).addEventListener('change', updateCalculator);
+      });
+
+      document.getElementById('openCompareBtn').addEventListener('click', openCompareModal);
+      const closeCompare = () => {
+        document.getElementById('compareModal').classList.add('hidden');
+        document.getElementById('compareModal').classList.remove('flex');
+      };
+      document.getElementById('closeCompareBtn').addEventListener('click', closeCompare);
+      document.getElementById('compareModal').addEventListener('click', (e) => { if (e.target.id === 'compareModal') closeCompare(); });
+
+      document.getElementById('clearWatchlistBtn').addEventListener('click', () => {
+        state.watchlist = []; saveWatchlist(); renderWatchlist(); renderProductGrid(); showToast('已清空監察清單');
+      });
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderKPIs();
+      renderProductGrid();
+      renderCalendar();
+      renderCustomList();
+      initEvents();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+# 部署後將下面域名改為你嘅實際網址
+# Sitemap: https://your-domain.com/sitemap.xml
